@@ -8936,13 +8936,6 @@ parcours : 553 libellés, 88 groupe(s) de doublons
     {'Développement, éducation, handicap - individu et société': 81, 'Développement - Education - Handicap : individu et societé': 21, 'Développement, éducation, handicap : individu et société': 15, 'Développement - Éducation - Handicap : individu et société': 11}
     {'Psychologie du travail : management des organisations, évaluation et ergonomie': 74, 'Psychologie du travail - management des organisations, évaluation et ergonomie': 42}
 
-parcours : 553 libellés, 88 groupe(s) de doublons
-    {'Comptabilité, contrôle, audit': 140, 'Comptabilité - Contrôle - Audit': 107, 'Comptabilité – Contrôle - Audit': 31}
-    {'Ingénierie des projets informatiques nouvelles technologies': 117, 'Ingénierie des projets informatiques, nouvelles technologies': 77}
-    {'Systèmes de management intégrés dans les organisations industrielles': 115, 'Systèmes de management integrés dans les organisations industrielles': 20}
-    {'Développement, éducation, handicap - individu et société': 81, 'Développement - Education - Handicap : individu et societé': 21, 'Développement, éducation, handicap : individu et société': 15, 'Développement - Éducation - Handicap : individu et société': 11}
-    {'Psychologie du travail : management des organisations, évaluation et ergonomie': 74, 'Psychologie du travail - management des organisations, évaluation et ergonomie': 42}
-
 intitule_emploi : 8777 intitulés, 8187 si on remplace · par -
 intitule_emploi
 Doctorant-e                   134
@@ -9729,7 +9722,7 @@ Name: count, dtype: int64
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Pour activite_employeur, certains libellés n'existent qu'une seule année. "Ingénierie RD..." (2016), "Industries" et "Autres activités de service" (2017) sont juste d'autres façons d'écrire des catégories qui existent déjà, on les fusionne. "Information et communication", "Commerce, transports, hébergement et restauration" et "Activités spécialisées, scientifiques..." viennent d'un classement plus large utilisé en 2017 et 2019. On les laisse comme ça : il y en a peu, et elles seront mises dans "Autre" au moment de l'encodage.</p>
-<p>Pour autre_diplome, la promo 2024 utilise des catégories beaucoup plus détaillées que les autres années. On regroupe tout en 5 catégories pour que toutes les années soient comparables.</p>
+<p>Pour autre_diplome, la promo 2024 utilise des catégories beaucoup plus détaillées que les autres années. On regroupe en 8 catégories pour que toutes les années soient comparables. On met ensemble les diplômes proches (santé ou social, doctorat, autres écoles) au lieu de tout mettre dans un seul groupe "autre". Seuls les diplômes déjà notés "Autre diplôme" dans les PDF restent ensemble, car on ne sait pas ce qu'ils sont.</p>
 </div>
 </div>
 </div>
@@ -9844,7 +9837,13 @@ Name: situation, dtype: object</pre>
         <span class="k">return</span> <span class="s2">"École d'ingénieurs"</span>
     <span class="k">if</span> <span class="s2">"commerce"</span> <span class="ow">in</span> <span class="n">t</span> <span class="ow">or</span> <span class="s2">"iep"</span> <span class="ow">in</span> <span class="n">t</span> <span class="ow">or</span> <span class="s2">"sc po"</span> <span class="ow">in</span> <span class="n">t</span> <span class="ow">or</span> <span class="s2">"mastère"</span> <span class="ow">in</span> <span class="n">t</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"École de commerce, IEP ou mastère"</span>
-    <span class="k">return</span> <span class="s2">"Autre diplôme bac+5 ou plus"</span>
+    <span class="k">if</span> <span class="s2">"médical"</span> <span class="ow">in</span> <span class="n">t</span> <span class="ow">or</span> <span class="s2">"social"</span> <span class="ow">in</span> <span class="n">t</span><span class="p">:</span>          <span class="c1"># paramédical, social et études médicales</span>
+        <span class="k">return</span> <span class="s2">"Diplôme santé ou social"</span>
+    <span class="k">if</span> <span class="s2">"doctorat"</span> <span class="ow">in</span> <span class="n">t</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"Doctorat"</span>
+    <span class="k">if</span> <span class="s2">"autre école"</span> <span class="ow">in</span> <span class="n">t</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"Diplôme d'une autre école"</span>
+    <span class="k">return</span> <span class="s2">"Autre diplôme non précisé"</span>           <span class="c1"># déjà "Autre diplôme" dans les PDF, plus 3 DU</span>
 
 <span class="n">df</span><span class="p">[</span><span class="s2">"autre_diplome"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"autre_diplome"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">regrouper_diplome</span><span class="p">)</span>
 
@@ -10000,13 +9999,16 @@ Activités spécialisées, scientifiques et techniques              70
 Commerce, transports, hébergement et restauration                29
 Agriculture, sylviculture et pêche                               27
 
-autre_diplome : 5 modalités
+autre_diplome : 8 modalités
 autre_diplome
 Aucun                                14884
 Autre master                          1059
-Autre diplôme bac+5 ou plus            801
+Autre diplôme non précisé              651
 École d'ingénieurs                     463
 École de commerce, IEP ou mastère      291
+Diplôme santé ou social                 83
+Doctorat                                37
+Diplôme d'une autre école               30
 </pre>
 </div>
 </div>
@@ -10095,6 +10097,52 @@ Autre diplôme bac+5 ou plus            801
 </div>
 </div>
 </div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b3675721">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># D'où vient le groupe "Autre diplôme non précisé" : libellés d'origine dans les PDF</span>
+<span class="n">avant</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"../../data/interim/valeurs_manquantes_traitees.csv"</span><span class="p">)</span>
+<span class="n">groupe</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"autre_diplome"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Autre diplôme non précisé"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">avant</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">groupe</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="s2">"autre_diplome"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>autre_diplome
+Autre diplôme (bac+5)            399
+Autre diplôme (bac+6)            248
+DU (bac+5)                         3
+Autre diplôme (bac+6 ou plus)      1
+Name: count, dtype: int64
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=683b0aab">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Le groupe "Autre diplôme non précisé" contient surtout des diplômes déjà notés "Autre diplôme (bac+5)" ou "(bac+6)" dans les PDF. On ne peut pas savoir ce qu'ils sont, donc on les laisse ensemble. Il y a aussi 3 DU, trop peu pour en faire un groupe.</p>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e81ffab2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -10115,7 +10163,7 @@ Autre diplôme bac+5 ou plus            801
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">mediane_annuelle</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2018</span><span class="p">:</span> <span class="mi">22201</span><span class="p">,</span> <span class="mi">2019</span><span class="p">:</span> <span class="mi">23009</span><span class="p">,</span> <span class="mi">2020</span><span class="p">:</span> <span class="mi">23683</span><span class="p">,</span> <span class="mi">2021</span><span class="p">:</span> <span class="mi">23667</span><span class="p">,</span>
@@ -10244,7 +10292,7 @@ Part au-dessus de la médiane : 58.5%
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Enregistre la base propre pour la suite</span>
